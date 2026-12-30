@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>This Second · 这一秒｜让 AI 助手更有活人感</title><meta name="description" content="从发出消息到收到回复，用小动作、进度小结和可回看的工具记录，让 AI 助手更有活人感。五段模拟对话，打开即玩。">
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>This Second · 这一秒｜让 AI 助手更有活人感</title><meta name="description" content="从发出消息到收到回复，用小动作、进度小结和可回看的工具记录，让 AI 助手更有活人感。六段模拟对话，打开即玩。">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:#f2e9e9;color:#372c33;font:14px/22px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;--accent:#9e3e60;--grey:#816e77;--edge:#efdee3;display:grid;place-items:center;height:100vh;height:100dvh}
 button,input{font:inherit;color:inherit;padding:0;border:0;background:none}button,summary{cursor:pointer}button:hover,summary:hover{color:var(--accent)}button:active{opacity:.64}button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -264,6 +264,8 @@ h1 span:last-child{font:500 5.4cqw/1.25 'Songti SC','STSong','Noto Serif CJK SC'
 }
 @media(max-width:370px){#moments{padding-inline:13px}.ts-tabs button{font-size:13px}.ts-taste .avatar{display:none}.ts-group .ts-verse{font-size:13px}}
 @media(prefers-reduced-motion:no-preference){.ts-taste output.is-new{animation:ts-in .32s ease-out}@keyframes ts-in{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}}
+details.quiet summary,details.quiet summary b {font-size:12px;font-weight:400;color:var(--muted,#806c73)}
+details.quiet summary {padding-block:9px}
 </style>
 <svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="flower" viewBox="0 0 24 24"><path d="M8 8a4 4 0 0 1 8 0 4 4 0 0 1 0 8 4 4 0 0 1-8 0 4 4 0 0 1 0-8Z"/><circle cx="12" cy="12" r="1.3"/></symbol>
@@ -296,7 +298,7 @@ h1 span:last-child{font:500 5.4cqw/1.25 'Songti SC','STSong','Noto Serif CJK SC'
 <button id="demoPlay"><svg viewBox="0 0 24 24"><path d="M4 12 20 4l-6 16-3-6-7-2Zm7 2 9-10"/></svg><span id="cta">发一条试试</span></button>
 <a href="https://github.com/calycoris-star/this-second" target="_blank" rel="noopener noreferrer" aria-label="这一秒 GitHub 项目，另开窗口">项目 GitHub <svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
 </div>
-<p class="caption">五段模拟对话 · 点「＋」切换场景 · 无需登录</p>
+<p class="caption">六段模拟对话 · 点「＋」切换场景 · 无需登录</p>
 <a href="#moments" class="ts-link">翻翻小满的 35 个小动作 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-6-6 6 6 6-6"/></svg></a>
 </aside>
 <div class="device" id="phone" aria-label="手机试玩">
@@ -452,17 +454,272 @@ h1 span:last-child{font:500 5.4cqw/1.25 'Songti SC','STSong','Noto Serif CJK SC'
   </div>
 </dialog>
 <script>
+/*
+原作者 © 2026 calycoris-star · This Second（这一秒）
+项目地址 https://github.com/calycoris-star/this-second
+灵感来自山梨老师（小红书 @山大王毛毛力）的《把cc的可爱小状态缝进去》 https://www.xiaohongshu.com/discovery/item/6a5b5c78000000000f00bb55
+禁止商用及售卖。分发条件见 LICENSE.md。
+*/
+
+// Embedded copy of this-second.mjs for offline use
+// This Second · 这一秒 — 无网络、无存储、无 UI 依赖。输入只允许面向读者的字段。
+const text = value => typeof value === 'string' ? value.trim() : ''
+const validTime = value => Number.isSafeInteger(value) && value >= 0
+const outcomes = ['ok', 'failed', 'cancelled']
+const defaults = {
+  waiting: ['{name}翻开了手边的笔记本……', '{name}托着下巴想了一会儿……'],
+  morning: ['{name}把窗帘拉开了一点……'],
+  night: ['{name}把台灯调暗了一格……'],
+  photo: ['{name}把照片拿近了一点……'],
+  voice: ['{name}戴上了耳机……'],
+  called: ['{name}抬起头来……'],
+  between: ['{name}又翻过一页……']
+}
+
+// 同一轮重绘、重连时，使用相同的上下文和 seed 得到同一句话。
+function phrase({name = '小满', kind, called, hour, between, seed = ''} = {}, words = {}) {
+  const key = between ? 'between' : called ? 'called'
+    : kind === 'photo' || kind === 'voice' ? kind
+    : Number.isInteger(hour) && hour >= 5 && hour < 10 ? 'morning'
+    : Number.isInteger(hour) && hour >= 0 && hour < 24 && (hour < 5 || hour >= 21) ? 'night'
+    : 'waiting'
+  const custom = words[key]
+  const choices = Array.isArray(custom) ? custom.map(text).filter(Boolean) : []
+  const pool = choices.length ? choices : defaults[key]
+  let index = 0
+  for (const ch of String(seed)) index = (index * 31 + ch.codePointAt(0)) >>> 0
+  return pool[index % pool.length].replaceAll('{name}', () => text(name))
+}
+
+
+const object = value => value !== null && typeof value === 'object' && !Array.isArray(value)
+
+// Extend only the model-facing copy of a simple object schema.
+function withProgressNote(parameters) {
+  if (!object(parameters) || parameters.type !== 'object' || !object(parameters.properties) ||
+      Object.hasOwn(parameters.properties, 'progress_note') || parameters.strict ||
+      (parameters.required !== undefined && (!Array.isArray(parameters.required) ||
+        parameters.required.includes('progress_note'))) ||
+      ['oneOf','anyOf','allOf','$ref','patternProperties','if','not','maxProperties']
+        .some(key => Object.hasOwn(parameters, key))) {
+    throw new TypeError('Expected a simple object schema with progress_note available')
+  }
+  return {...parameters, properties:{...parameters.properties, progress_note:{
+    type:'string', description:'有新进展时，用自己的口吻说一句可以给用户看的话，通常 10–30 字。只说已知事实和接下来要做的事。没有就省略。不要写推理、参数、路径或敏感信息。'
+  }}}
+}
+
+// A conservative second check, not a substitute for the host's disclosure policy.
+function cleanProgress(value) {
+  if (typeof value !== 'string' || value.length > 2048) return ''
+  const line = text(value).replace(/\s+/gu,' ')
+  if (!line || Array.from(line).length > 120) return ''
+  const check = line.normalize('NFKC').replace(/[\u200b-\u200f\u2060\ufeff]/gu,'')
+  if (/[\p{Cc}\u202a-\u202e\u2066-\u2069\\<>{}\[\]\x60=@]/u.test(check) ||
+      /\//.test(check.replace(/\b\d{1,2}\/\d{1,2}\b/g,'')) ||
+      /[\p{L}\d_-]\.[a-z]{1,16}\b|\.env\b|www\.|[a-z]+:\/\//iu.test(check) ||
+      /(?:bearer\s+|(?:token|api[_ -]?key|secret|password|authorization|密码|密钥)\s*:|sk-|gh[pousr]_|ntn_|eyJ[\w-]{10}|[a-f\d]{24}|"[^"]+"\s*:)/i.test(check)) return ''
+  return check.trim() ? line : ''
+}
+
+// Opt in per tool. Keep business args unchanged, including a normal 'note' field.
+function splitProgress(input) {
+  if (!object(input)) throw new TypeError('Expected parsed tool arguments')
+  const {progress_note, ...args} = input
+  return {args, note:cleanProgress(progress_note)}
+}// 每次生成各建一份。调用方按原始事件顺序投递；重试用新的 turnId。
+function createTurn({turnId, startedAt, context = {}, words = {}, aliases = {}}) {
+  if (!text(turnId)) throw new TypeError('turnId required')
+  const start = validTime(startedAt) ? startedAt : null
+  const labels = [false, true].map(between =>
+    phrase({...context, seed: turnId, between}, words))
+  const calls = new Map(), notes = new Set(), timeline = []
+  let state = 'active', first = false, waitMs = null
+
+  const seen = new Set(), numbers = new Map()
+  const names = new Map(Object.entries(aliases).map(([key, name]) => [key.trim().toLowerCase(),text(name)]))
+  let liveNote = '', pending = false
+
+  function targetFor(event) {
+    if (!Object.hasOwn(event,'repo')) return text(event.target)
+    const key = text(event.repo).toLowerCase()
+    if (!key) return '仓库'
+    if (names.get(key)) return names.get(key)
+    if (!numbers.has(key)) numbers.set(key, numbers.size + 1)
+    return '仓库 ' + numbers.get(key)
+  }
+
+  function caption(id, at, value) {
+    const line = cleanProgress(value)
+    const key = line.toLowerCase().replace(/\s+/gu,'').replace(/[。！？.!?]+$/u,'')
+    if (!key || seen.has(key)) return ''
+    seen.add(key)
+    timeline.push({type:'note', id, at, text:line})
+    return line
+  }
+
+  function dispatch(event) {
+    if (!event || event.turnId !== turnId || state !== 'active') return false
+    const {type, id, status} = event
+    const at = validTime(event.at) ? event.at : null
+    switch (type) {
+      case 'tool.start': {
+        if (!text(id) || calls.has(id) || !text(event.action)) return false
+        if (Object.hasOwn(event,'note')) liveNote = caption('step:'+id, at, event.note)
+        else if (!pending) liveNote = ''
+        pending = false
+        const call = {type:'tool', id, at, action:text(event.action), target:targetFor(event),
+          quiet:event.quiet === true || event.tool === 'tool_discover',
+          status:'running', durationMs:null, summary:''}
+        calls.set(id, call)
+        timeline.push(call)
+        break
+      }
+      case 'tool.end': {
+        const call = calls.get(id)
+        if (call?.status !== 'running' || !outcomes.includes(status)) return false
+        call.status = status
+        if (status !== 'ok') call.quiet = false
+        call.summary = text(event.summary)
+        if (call.at !== null && at !== null && at >= call.at) call.durationMs = at - call.at
+        break
+      }
+      case 'note':
+        if (!text(id) || notes.has(id)) return false
+        // Reserve the step: prefix for inline notes without dropping legacy IDs.
+        const rowId = /^(step|note):/.test(id) ? 'note:'+id : id
+        const line = caption(rowId, at, event.text)
+        if (!line) return false
+        notes.add(id)
+        liveNote = line
+        pending = true
+        break
+      case 'text.first':
+        if (first) return false
+        first = true
+        pending = false
+        liveNote = ''
+        if (start !== null && at !== null && at >= start) waitMs = at - start
+        break
+      case 'turn.end':
+        if (!outcomes.includes(status)) return false
+        state = status
+        for (const call of calls.values()) {
+          if (call.status === 'running') { call.status = 'unknown'; call.quiet = false }
+        }
+        break
+      default: return false
+    }
+    return true
+  }
+
+  function view() {
+    const active = state === 'active'
+    const rows = timeline.map(row => ({...row}))
+    const running = rows.filter(row => row.status === 'running')
+    return {turnId, state, startedAt:start, waitMs, hasText:first, count:calls.size,
+      phrase: active && !first ? labels[Number(rows.length > 0)] : '',
+      note: active ? liveNote : '',
+      running, visibleRunning:running.filter(row => !row.quiet),
+      timeline: rows}
+  }
+  return {dispatch, view}
+}
+
+
+const windowMs = 72 * 60 * 60 * 1000
+const fields = ['mood','expression','status']
+const visible = item => fields.some(key => item[key])
+const same = (a,b) => fields.every(key => a[key] === b[key])
+
+// One in-memory store per authorized user and role. Only the host owns update().
+function createPresence({limit = Number.MAX_SAFE_INTEGER, clock = Date.now} = {}) {
+  if (!Number.isSafeInteger(limit) || limit < 0) throw new RangeError('invalid history limit')
+  let current = {mood:'', expression:'', status:'', at:null}
+  let revision = 0
+  const entries = []
+  function cutoff() {
+    const now = clock()
+    if (!validTime(now)) throw new RangeError('invalid clock')
+    return now - windowMs
+  }
+  function update(patch, at = clock()) {
+    if (!patch || !validTime(at) || (current.at !== null && at < current.at)) return false
+    const next = {...current, at}
+    for (const key of fields) {
+      if (!Object.hasOwn(patch, key)) continue
+      if (patch[key] !== null && typeof patch[key] !== 'string') return false
+      next[key] = text(patch[key])
+    }
+    if (same(next,current)) return false
+    const min = cutoff()
+    if (limit && visible(current) && current.at >= min) entries.unshift({...current,revision})
+    while (entries.length > limit || entries.at(-1)?.at < min) entries.pop()
+    current = next
+    revision++
+    return true
+  }
+  function view() {
+    const min = cutoff()
+    return {current:{...current}, history:entries.filter(item => item.at >= min)
+      .map(({revision, ...item}) => item)}
+  }
+  function recent() {
+    const min = cutoff(), result = []
+    if (visible(current)) result.push({...current})
+    for (const {revision, ...item} of entries) {
+      if (item.at < min || result.length === 10) break
+      if (!result.some(row => same(row,item))) result.push(item)
+    }
+    return result
+  }
+
+  function execute(input = {}) {
+    if (!input || typeof input !== 'object' || Array.isArray(input) ||
+        Object.keys(input).some(k => !['limit','before_revision'].includes(k)))
+      throw new TypeError('invalid history query')
+    const {limit:size = 10, before_revision:before} = input
+    if (!Number.isSafeInteger(size) || size < 1 || size > 100 ||
+        (before !== undefined && (!Number.isSafeInteger(before) || before < 1)))
+      throw new RangeError('invalid page size or cursor')
+    const min = cutoff(), items = []
+    let has_more = false
+    for (const row of [{...current,revision}, ...entries]) {
+      if (row.at === null || row.at < min) break
+      if (!visible(row) || (before !== undefined && row.revision >= before)) continue
+      if (items.length === size) { has_more = true; break }
+      const {revision, at:updated_at, mood, expression, status} = row
+      items.push({revision, updated_at, mood, expression, status})
+    }
+    return {ok:true, items, has_more, next_before_revision:has_more ? items.at(-1).revision : null}
+  }
+  function historyTool() {
+    return {name:'presence_history', description:'按需回看近 72 小时的状态，从新到旧，默认 10 条。',
+      parameters:{type:'object', additionalProperties:false, properties:{
+        limit:{type:'integer', minimum:1, maximum:100},
+        before_revision:{type:'integer', minimum:1, description:'上一页返回的 next_before_revision'}
+      }}, execute}
+  }
+  return {update, view, recent, historyTool}
+}
+
+// End of embedded core
+
 const $=id=>document.getElementById(id)
 const scenes=[
 ['翻找收藏','上次收藏的旧书市集在哪儿？','小满抽出一沓书签……',[
 ['搜索收藏','旧书市集','找到两条收藏，分别在河边和美术馆。'],
-'收藏里有两个市集，我对一下你提过的那家修书摊。',
-['查看摊位','河边旧书市集','活动海报上写着，修书摊就在北门旁。']
+['查看摊位','河边旧书市集','活动海报上写着，修书摊就在北门旁。', {progress_note:'收藏里有两个市集，我对一下你提过的那家修书摊。'}]
 ],'河边旧书市集，北门进去就是修书摊。那本掉页的书可以带上了。','🔖','得意','凭一个修书摊找到了地方。'],
 ['改写文案','把「请勿折页」写得可爱点？','小满咬着笔帽，轻轻念了一遍……',[],'书页怕痒，别折它的耳朵。让书签替你记住这一页吧。','✏️','俏皮','今天替书页说了句话。'],
 ['照片排版','这张旅行封面，标题放哪儿？','小满把照片拿近了点……',[['查看照片','海面与白帆','太阳在右上方，白帆在左下方。']],'放左上角，沿着白帆的桅杆向上对齐。试试深蓝色的「去看海」，右边正好留给太阳。','⛵','满意','太阳和标题各占一边。'],
-['安排周末','周六下午赶得上旧书市集吗？','小满把桌上的日历翻到周末……',[['查看日程','周六下午','下午两点以后没有安排。'],'下午有空，我再看看市集几点收摊。',['查看活动','河边旧书市集','周六傍晚六点收摊。'],['查询路线','地铁站到市集北门','沿河步行约十五分钟。']],'赶得上。下午两点出地铁站，沿河走十五分钟就到北门。六点才收摊，够你慢慢翻上几箱书了。','📚','期待','想淘一本夹着旧书签的书。'],
-['整理会议','帮我捋一下读书会的分工。','小满拔开了荧光笔的笔盖……',[['查看纪要','读书会筹备会','确认了活动海报和场地两项任务。'],['核对分工','海报与场地','阿禾负责海报，小林负责场地。'],'分工找到了，群里好像改过一次交稿时间。',['查看群消息','海报交稿时间','海报从周三改到周四，场地仍在周五确认。']],'周四，阿禾交海报。周五，小林确认场地。海报晚了一天，按群里最后敲定的周四来。','🗂️','安心','幸好又看了一眼群消息。']]
+['安排周末','周六下午赶得上旧书市集吗？','小满把桌上的日历翻到周末……',[['查看日程','周六下午','下午两点以后没有安排。'],['查看活动','河边旧书市集','周六傍晚六点收摊。', {progress_note:'下午有空，我再看看市集几点收摊。'}],['查询路线','地铁站到市集北门','沿河步行约十五分钟。']],'赶得上。下午两点出地铁站，沿河走十五分钟就到北门。六点才收摊，够你慢慢翻上几箱书了。','📚','期待','想淘一本夹着旧书签的书。'],
+['整理会议','帮我捋一下读书会的分工。','小满拔开了荧光笔的笔盖……',[['查看纪要','读书会筹备会','确认了活动海报和场地两项任务。'],['核对分工','海报与场地','阿禾负责海报，小林负责场地。'],['查看群消息','海报交稿时间','海报从周三改到周四，场地仍在周五确认。', {progress_note:'分工找到了，群里好像改过一次交稿时间。'}]],'周四，阿禾交海报。周五，小林确认场地。海报晚了一天，按群里最后敲定的周四来。','🗂️','安心','幸好又看了一眼群消息。'],
+['核对更新','读书会的网站和小程序，都换好新海报了吗？','小满把两张海报摊在桌上……',[
+['准备工具','本次查询','已找到可以核对更新的工具。',{tool:'tool_discover'}],
+['核对最新提交','','网站首页已换上新版海报。',{repo:'demo/site'}],
+['核对最新提交','','小程序仍用着上周的海报。',{repo:'demo/mini',progress_note:'网站已经换好啦，我再去小程序看一眼。'}]
+],'网站已经换好了。小程序还是上周那张，得再换一次。','🔎','专注','在两张海报里找不同。']]
 const paths={
 search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',prefs:'M5 12v8m7-17v17m7-13v13',close:'M5 5l14 14M5 19 19 5',add:'M4 12h16M12 4v16',send:'M12 20V4m-7 7 7-7 7 7',chev:'m9 5 7 7-7 7',log:'M4 21V9l8-6 8 6v12ZM8 12h8m-8 4h6',book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',time:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v6l4 2',pause:'M8 5v14m8-14v14',play:'M6 4l13 8-13 8Z',skip:'M4 5l10 7-10 7ZM19 5v14',pic:'M3 4h18v16H3ZM4 17l5-6 4 4 3-3 5 5M14 8h1',chat:'M3 5h18v13H9l-5 3v-3H3ZM7 11h10',pin:'M12 22q-8-8-8-13a8 8 0 0 1 16 0q0 5-8 13ZM15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0',reset:'M4 5v6h6m-6 0a8 8 0 1 1 1 6'}
 function icon(id){return '<svg aria-hidden="true" class="'+id+'" viewBox="0 0 24 24">'+(paths[id]?'<path stroke-width="'+(id==='prefs'?3:1.7)+'" d="'+paths[id]+'"/>':'<use href="#'+id+'"/>')+'</svg>'}
@@ -470,26 +727,59 @@ $('petals').innerHTML=Array.from({length:12},(_,i)=>'<path transform="rotate('+i
 for(const id of ['prefs','search','add','close','skip'])$(id).innerHTML=icon(id)
 const face=who=>'<svg class="avatar" aria-hidden="true"><use href="#'+who+'"/></svg>'
 const photo='<svg class="photo" viewBox="0 0 180 110" aria-label="海面上的白帆"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#abcddd"/><stop offset="1" stop-color="#ffe2d1"/></linearGradient></defs><rect width="180" height="70" fill="url(#sky)"/><circle cx="129" cy="41" r="14" fill="#fff2d4"/><path fill="#94bdca" d="M0 64h180v46H0z"/><path fill="#648596" d="M0 66V43L23 53 52 66Z M180 68V56L150 63 131 68Z"/><path fill="#fffcf4" d="M50 80V49L32 80Zm3 0V58l9 22ZM115 73h30l-15 2zm-3 9h21l-8 2z"/><path fill="#956772" d="M28 82h38l-7 5H35Z"/></svg>'
-const symbols=['book','chat','pic','pin','time'], chat=$('chat')
-const prior=[['昨天 20:15','🌙','安静','给读书会挑了首开场曲。'],['昨天 09:30','🌱','惊喜','窗台上的薄荷冒新芽了。'],['前天 17:10','☁️','悠闲','在给云朵取名字。']]
+const symbols=['book','chat','pic','pin','time','log'], chat=$('chat')
+// Fictional timeline in minutes relative to today's 18:26.
+const prior=[
+  [97,'🌤️','轻松','刚把最后一封回信写完。'],
+  [218,'🍋','清爽','给柠檬水加了一片薄荷。'],
+  [460,'☕','清醒','咖啡还烫，先翻两页书。'],
+  [1320,'🌙','安静','给读书会挑了首开场曲。'],
+  [1540,'🖍️','认真','给海报挑了一个淡蓝色。'],
+  [1880,'🌱','惊喜','窗台上的薄荷冒新芽了。'],
+  [2040,'🥐','满足','面包的边角最香。'],
+  [2790,'🪐','好奇','想知道今晚能不能看见星星。'],
+  [2956,'☁️','悠闲','在给云朵取名字。'],
+  [3190,'🐾','开心','书店门口的猫肯让人摸了。'],
+  [3460,'🫖','惬意','泡了一壶桂花茶。']
+]
+const demoBase=Date.UTC(2026,4,23,18,26)
+const demoTime=()=>demoBase+records.length*60000
 let presence,records,selected,run,timeout,enabled=true,paused=false,focusBack,fast=false
 function status(){let m=historyRows()[0];$('mood').textContent=enabled?m[1]+' '+m[2]+' · '+m[3]:'这一秒 · 聊天演示'}
 function make(cls,html){let d=document.createElement('div');d.className=cls;d.innerHTML=html;chat.append(d);return d}
 function row(you,bubbles){return make('row'+(you?' you':''),face(you?'bunny':'cat')+'<div class="stack">'+bubbles.map(b=>b===photo?b:'<div class="bubble">'+b+'</div>').join('')+'</div>')}
-function note(s){return '<div class="note">'+icon('star')+s+'</div>'}
+function note(s){const el=document.createElement('span');el.textContent=s;return '<div class="note">'+icon('star')+el.innerHTML+'</div>'}
 function bottom(){chat.scrollTop=chat.scrollHeight}
 function change(n){selected=n;guideText();$('draft').textContent=scenes[n][1];$('draft').title='切换场景 · '+scenes[n][0];$('send').innerHTML=icon('send');$('send').setAttribute('aria-label','发送示例');$('skip').hidden=true}
 function say(s){return row(true,s===scenes[2]?[photo,s[1]]:[s[1]])}
-function sceneView(s,step){
- const timeline=s[3].slice(0,step).map((x,i)=>typeof x==='string'?{type:'note',text:x}:
-   {type:'tool',action:x[0],target:x[1],summary:x[2],at:2000*(i+1),durationMs:2000})
- const last=timeline[step-1]
- const transition=last?.type==='note'?last:timeline[step-2]
- const phrase=step?['小满拨了拨书签……','','小满眯起眼睛看了看……','小满用笔尖点了点周六……','小满在日期下画了条线……'][scenes.indexOf(s)]:s[2]
- return {timeline,count:timeline.filter(x=>x.type==='tool').length,waitMs:step*2000,phrase,
-  note:last&&transition?.type==='note'?transition.text:'',running:last?.type==='tool'?[last]:[]}
+// A small adapter turns each scripted step into public events.
+// Replay only up to the displayed step; future results are not visible.
+function sceneView(s, step) {
+  const turnId = 'sample-' + scenes.indexOf(s)
+  const turn = createTurn({turnId, startedAt:0, aliases:{'demo/site':'读书会网站','demo/mini':'读书会小程序'}, words:{waiting:[s[2]],between:[['小满拨了拨书签……','','小满眯起眼睛看了看……','小满用笔尖点了点周六……','小满在日期下画了条线……','小满凑近看了看海报的落款……'][scenes.indexOf(s)]]}})
+  const emit = e => turn.dispatch({...e,turnId})
+  s[3].slice(0,step).forEach((item,index) => {
+    const at = (index+1)*2000, id = String(index)
+    const [action,target,summary,options={}] = item
+    const {note} = splitProgress({progress_note:options.progress_note})
+    const project = options.repo ? {repo:options.repo} : {}
+    emit({type:'tool.start',id,at,action,target,note,tool:options.tool,...project})
+    if (index+1 < step) emit({type:'tool.end',id,at:at+2000,status:'ok',summary})
+  })
+  if (step > s[3].length) {
+    emit({type:'text.first',at:step*2000})
+    emit({type:'turn.end',at:step*2000,status:'ok'})
+  }
+  return turn.view()
 }
-function historyRows(){return presence}
+function historyRows(all=false){
+  const {current,history}=presence.view()
+  return (all ? [current,...history] : presence.recent()).map(({at,expression,mood,status})=>{
+    const day=Math.floor(demoTime()/86400000)-Math.floor(at/86400000)
+    const label=['今天','昨天','前天','三天前'][day]+' '+new Date(at).toISOString().slice(11,16)
+    return [label,expression,mood,status]
+  })
+}
 function finish(s,pre){
 const {timeline,count,waitMs}=sceneView(s,s[3].length+1)
 let trace=make('trace','<div class="motion">'+icon('flower')+'小满想了 '+waitMs/1000+'s</div>'+(count?'<button class="motion">'+icon('log')+count+' 次工具调用 '+icon('chev')+'</button>':''))
@@ -497,14 +787,11 @@ if(count)trace.querySelector('button').onclick=()=>showLog(timeline)
 let parts=s[4].split('。').filter(Boolean).map(x=>x+'。')
 if(s===scenes[0])parts[0]='<strong>'+parts[0]+'</strong>'
 const a=row(false,parts);records.push([s,pre,a])
-if(presence[0].slice(1).join()!==s.slice(5).join()){
- presence.unshift(['今天 18:'+Math.min(59,26+records.length),...s.slice(5)])
- presence=presence.slice(0,13)
-}
-status()
+presence.update({expression:s[5],mood:s[6],status:s[7]},demoTime());status()
 }
 function init(){
-clearTimeout(timeout);run=null;paused=false;records=[];presence=prior.slice()
+clearTimeout(timeout);run=null;paused=false;records=[];presence=createPresence({clock:demoTime})
+prior.slice().reverse().forEach(([minutes,expression,mood,status])=>presence.update({expression,mood,status},demoBase-minutes*60000))
 chat.innerHTML='<div class="date">今天　18:26</div>'
 row(true,['有本书掉了几页，想找人修一修。']);row(false,['你之前提过，逛旧书市集时见过一个修书摊。'])
 finish(scenes[0],say(scenes[0]));change(3);bottom()
@@ -514,7 +801,7 @@ if(run){paused=!paused;clearTimeout(timeout);render();return}
 let s=scenes[selected];run={s,pre:say(s),i:0,live:make('row','')};paused=false;render()
 }
 function render(){guideText();
-const {s,i,live}=run, view=sceneView(s,i), tool=view.running[0]
+const {s,i,live}=run, view=sceneView(s,i), tool=view.visibleRunning[0]
 live.innerHTML=face('cat')+'<div class="busy">'+(view.note?note(view.note):'')+'<div class="motion">'+icon('flower')+view.phrase+'　'+i*2+'s</div>'+(tool?'<div class="motion">'+icon(toolIcon(tool.action))+tool.action+' · '+tool.target+'</div>':'')+'</div>'
 $('draft').textContent=(paused?'已暂停':'演示中')+' · '+s[0]+'　'+(i+1)+' / '+(s[3].length+1)
 $('skip').hidden=false;$('send').innerHTML=icon(paused?'play':'pause');$('send').setAttribute('aria-label',paused?'继续':'暂停')
@@ -536,8 +823,10 @@ function toolIcon(n){return /照片|海报/.test(n)?'pic':/日程/.test(n)?'time
 function showLog(list){
 const html=list.map(row=>{
   if(row.type==='note')return note(row.text)
-  const elapsed=(row.durationMs/1000).toFixed(1)+'s'
-  return '<details><summary>'+icon(toolIcon(row.action))+'<span><b>'+row.action+'</b><small>'+row.target+'</small></span><small>'+elapsed+'</small>'+icon('chev')+'</summary><p>'+row.summary+'<small>第 '+row.at/1000+' 秒开始 · 已完成 · '+elapsed+'</small></p></details>'
+  const elapsed=row.durationMs===null?'':(row.durationMs/1000).toFixed(1)+'s'
+  const label={ok:'已完成',failed:'失败',cancelled:'已取消',unknown:'未收到结果',running:'进行中'}[row.status]
+  const detail=[row.at===null?'':'第 '+row.at/1000+' 秒开始',label,elapsed].filter(Boolean).join(' · ')
+  return '<details'+(row.quiet?' class="quiet"':'')+'><summary>'+icon(toolIcon(row.action))+'<span><b>'+row.action+'</b><small>'+row.target+'</small></span><small>'+(row.status==='ok'?elapsed:label)+'</small>'+icon('chev')+'</summary><p>'+row.summary+'<small>'+detail+'</small></p></details>'
 }).join('')
 openPanel('工具记录','<div class="box">'+html+'</div>',list.filter(row=>row.type==='tool').length+' 次')
 }
@@ -545,13 +834,15 @@ function choose(){
 openPanel('选择场景','<div class="box">'+scenes.map((s,i)=>'<button class="choice" data-scene="'+i+'">'+icon(symbols[i])+'<span><b>'+s[0]+'</b><small>'+s[1]+'</small></span>'+icon('chev')+'</button>').join('')+'</div><small class="help">'+(run?'切换场景会结束当前演示。':'选好后，轻点输入栏右侧的箭头发送。')+'</small>')
 for(let b of $('panel').querySelectorAll('.choice'))b.onclick=()=>{if(run){clearTimeout(timeout);run.pre.remove();run.live.remove();run=null}change(+b.dataset.scene);dismiss();bottom()}
 }
-function historyPage(){
+function historyPage(all=false){
 if(!enabled)return settings()
-openPanel('小满的这一秒','<div class="box">'+historyRows().map((m,i)=>'<div class="logitem"><span style="flex:none;font-size:21px">'+m[1]+'</span><span><small>'+(i?m[0]:'此刻')+' · '+m[2]+'</small>'+m[3]+'</span></div>').join('')+'</div><small class="help">本页以虚构状态演示往日记录</small>')
+const rows=historyRows(all)
+openPanel(all?'近 72 小时':'小满的这一秒','<div class="box">'+rows.map((m,i)=>'<div class="logitem"><span style="flex:none;font-size:21px">'+m[1]+'</span><span><small>'+(i?m[0]:'此刻')+' · '+m[2]+'</small>'+m[3]+'</span></div>').join('')+'</div><small class="help">'+(all?'本页为模拟记录，刷新后重置。':'近 72 小时，最多显示 10 条。全部记录在右上角设置里。')+'</small>',rows.length+' 条')
 }
 function settings(){
-openPanel('这一秒','<div class="box"><label class="choice">'+icon('flower')+'<span>状态与往日记录<small>点顶栏头像查看心情、表情和状态句</small></span><input id="opt" type="checkbox" class="switch" '+(enabled?'checked':'')+'></label><label class="choice">'+icon('time')+'<span>快速播放<small>缩短动画，记录保留模拟用时</small></span><input id="fast" type="checkbox" class="switch" '+(fast?'checked':'')+'></label><button class="choice" id="reset">'+icon('reset')+'<span>重新开始演示</span>'+icon('chev')+'</button></div><small class="help">This Second · 离线演示，所有对话与工具均为模拟</small>')
-$('opt').onchange=()=>{enabled=$('opt').checked;status()};$('fast').onchange=()=>fast=$('fast').checked;$('reset').onclick=()=>{dismiss();init()}
+openPanel('这一秒','<div class="box"><label class="choice">'+icon('flower')+'<span>状态与往日记录<small>点顶栏头像查看心情、表情和状态句</small></span><input id="opt" type="checkbox" class="switch" '+(enabled?'checked':'')+'></label><label class="choice">'+icon('time')+'<span>快速播放<small>缩短动画，记录保留模拟用时</small></span><input id="fast" type="checkbox" class="switch" '+(fast?'checked':'')+'></label><button class="choice" id="allHistory">'+icon('book')+'<span>全部状态记录<small>回看近 72 小时的小纸条</small></span>'+icon('chev')+'</button><button class="choice" id="reset">'+icon('reset')+'<span>重新开始演示</span>'+icon('chev')+'</button></div><small class="help">This Second · 离线演示，所有对话与工具均为模拟</small>')
+$('allHistory').hidden=!enabled;$('allHistory').onclick=()=>historyPage(true)
+$('opt').onchange=()=>{enabled=$('opt').checked;$('allHistory').hidden=!enabled;status()};$('fast').onchange=()=>fast=$('fast').checked;$('reset').onclick=()=>{dismiss();init()}
 }
 function search(){
 openPanel('搜索聊天','<input type="search" placeholder="搜索消息内容" id="q" aria-label="搜索消息内容"><div class="box" id="matches"></div>')
@@ -560,7 +851,7 @@ $('q').oninput=update;update();$('q').focus()
 }
 $('close').onclick=dismiss;$('shade').onclick=e=>{if(e.target===$('shade'))dismiss()}
 document.onkeydown=e=>{if(e.key==='Escape'&&!$('ts-terms').open&&!$('shade').hidden)dismiss()}
-$('prefs').onclick=settings;$('profile').onclick=historyPage;$('search').onclick=search
+$('prefs').onclick=settings;$('profile').onclick=()=>historyPage();$('search').onclick=search
 $('add').onclick=choose;$('draft').onclick=()=>run?play():choose();$('send').onclick=play;$('skip').onclick=next
 function revealPhone(){if(matchMedia('(max-width:860px)').matches)$('phone').scrollIntoView({block:'center'})}
 function guideText(){
