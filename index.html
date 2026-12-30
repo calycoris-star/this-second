@@ -172,6 +172,98 @@ h1 span:first-child{font:400 16.6cqw/1.18 'Pinyon Script','Snell Roundhand',curs
 h1 span:last-child{font:500 5.4cqw/1.25 'Songti SC','STSong','Noto Serif CJK SC',serif;letter-spacing:.1em;color:#a45470}
 @media(min-width:861px) and (max-height:760px){h1{margin:18px 0 15px}}
 @media(max-width:860px){h1{margin:0 0 16px}}
+/* Little Moments · a sampler below the phone */
+:root{--ink:#422d38;--wine:#95435f;--dust:#906575;--rule:#e6cfd4;--book:'Songti SC','STSong','Noto Serif CJK SC',serif}
+#shade section{isolation:isolate}
+.ts-link,.ts-colophon a,.ts-colophon button{font-size:13px;font-weight:500;color:#893d56;display:inline-flex;align-items:center;gap:5px;text-decoration:none}
+.ts-link{margin-top:16px;min-height:38px;letter-spacing:.05em}
+.ts-link svg,.ts-back svg{width:14px;height:14px;stroke-width:1.4}
+.ts-link:hover,.ts-colophon a:hover,.ts-colophon button:hover{color:#64223a}
+.ts-link:focus-visible,#moments a:focus-visible{outline:2px solid var(--wine);outline-offset:4px}
+#moments{color:var(--ink);position:relative;isolation:isolate;background:linear-gradient(172deg,#fffaf8 0,#fdf5f4 80%,#fffaf7);border-top:1px solid #f0dce0;scroll-margin-top:0;padding:clamp(44px,6vw,80px) 4vw 0}
+.ts-book{max-width:1220px;margin:auto}
+.ts-ornament,.ts-heading,.ts-taste,.ts-category,.ts-draw,.ts-tabs,.ts-colophon,.ts-find{display:flex;align-items:center}
+.ts-ornament{justify-content:center;color:var(--wine);gap:15px;font:italic 15px Georgia,serif;letter-spacing:.04em}
+.ts-ornament:before,.ts-ornament:after{content:"";width:min(120px,13vw);height:1px;background:#dcbcc6}
+.ts-ornament svg{width:13px;height:13px;stroke-width:1.35}
+.ts-heading{font-weight:400;justify-content:center;align-items:baseline;gap:21px;margin:20px 0 9px;line-height:1.25}
+.ts-heading span:first-child{font:400 clamp(54px,5.2vw,72px)/1.18 'Pinyon Script','Snell Roundhand',cursive}
+.ts-heading span:last-child{font:500 clamp(20px,1.9vw,26px)/1.3 var(--book);letter-spacing:.09em;color:var(--wine)}
+.ts-sub{text-align:center;font:400 15px/1.8 var(--book);letter-spacing:.06em;margin:0;color:#725260}
+.ts-taste{justify-content:center;gap:14px;margin:27px auto 39px;min-height:48px}
+.ts-taste .avatar{width:38px;height:38px}
+.ts-taste output{font:500 16px/1.55 var(--book);color:#673446;display:block;min-width:19em}
+.ts-draw{gap:7px;min-height:41px;padding:0 17px;border:1px solid #dcb5c2;border-radius:21px;font-size:13px;color:#88425a;background:#fffaf9}
+.ts-draw svg{width:15px;height:15px}
+.ts-draw:hover{background:#f9e8ed}
+.ts-tabs{display:none}
+.ts-spread{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid #dbbbc4;--gutter:clamp(16px,1.8vw,26px)}
+.ts-group{padding:26px var(--gutter) 27px;min-width:0;position:relative}
+.ts-group:not(:nth-child(4n+1)):before{content:"";position:absolute;inset:26px auto 27px 0;width:1px;background:var(--rule)}
+.ts-group:nth-child(n+5){border-top:1px solid var(--rule)}
+.ts-category{font:600 17px/1.7 var(--book);gap:9px;margin:0 0 12px;color:#78374e;letter-spacing:.06em}
+.ts-category svg{stroke-width:1.4;color:#a1516d;width:21px;height:21px}
+.ts-category i{margin-left:auto;font:italic 14px Georgia,serif;color:#956273;letter-spacing:.01em}
+.ts-group ul{margin:0;padding:0;list-style:none}
+.ts-group li{margin:0}
+.ts-group .ts-verse{position:relative;display:block;width:100%;padding:5px 0;min-height:32px;line-height:1.58;text-align:left;font-size:clamp(13px,1.02vw,14px);letter-spacing:.005em;color:#58434d;text-wrap:pretty}
+.ts-verse[aria-pressed=true]{color:#963354;font-weight:600}
+.ts-verse[aria-pressed=true]:before{content:"✧";position:absolute;right:calc(100% + 3px);font:15px/1.47 Georgia,serif}
+@media(hover:hover){.ts-group .ts-verse:hover{color:#9b3559}}
+.ts-group.ts-pocket{display:grid;align-items:center;text-align:center;background:radial-gradient(ellipse,#f8e5e9aa,transparent 71%)}
+.ts-find{flex-direction:column;justify-content:center;gap:8px;width:100%;min-height:171px;color:var(--wine);font-size:13px}
+.ts-find .ts-env{width:126px;height:78px;stroke-width:1.25;transition:transform .27s ease}
+.ts-find:hover .ts-env{transform:translateY(-3px) rotate(-4deg)}
+.ts-find em{font:italic 15px Georgia,serif;color:#a66b7c}
+.ts-find strong{font:600 17px/1.5 var(--book);letter-spacing:.08em}
+.ts-find.is-open .ts-env{width:80px;height:52px;transform:rotate(-5deg)}
+.ts-find.is-open strong{font-size:15px;letter-spacing:.025em;max-width:15em;text-wrap:balance}
+.ts-again{display:inline-flex;align-items:center;gap:4px;color:#8c4761}
+.ts-again svg{width:14px;height:14px}
+.ts-colophon{gap:15px;justify-content:space-between;padding:28px 0 max(36px,env(safe-area-inset-bottom));font-size:12px;line-height:1.9;color:#7c616b;flex-wrap:wrap}
+.ts-colophon p{margin:0}
+.ts-colophon a,.ts-colophon button{font-size:inherit}
+.ts-credits{display:flex;flex-wrap:wrap;gap:3px 16px;align-items:baseline}
+.ts-credits div{width:100%;color:#7c616b}
+.ts-colophon .ts-back{align-self:center;font-size:13px;min-height:40px}
+.ts-terms{border:1px solid #eed8df;background:#fffbf8;color:#513744;max-height:84dvh;width:min(630px,92vw);border-radius:23px;padding:0;box-shadow:0 24px 70px #40212b28;overscroll-behavior:contain}
+.ts-terms::backdrop{background:#34222c56}
+.ts-terms .ts-cap{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;background:#fffbf8;border-bottom:1px solid var(--rule);padding:12px 16px 12px 23px}
+.ts-cap h3{font:600 18px/1.6 var(--book);margin:0}
+.ts-cap .btn{color:#78374e;width:42px;height:42px}
+.ts-terms .ts-legal{padding:3px 24px 22px;font-size:13px;line-height:1.8;overflow-wrap:anywhere}
+.ts-legal h4{font:600 16px/1.5 var(--book);margin:21px 0 9px}
+.ts-legal p{margin:8px 0}.ts-legal a{color:var(--wine);text-decoration:none}
+@media(min-width:701px) and (max-width:1130px){
+ .ts-book{max-width:822px}.ts-spread{grid-template-columns:repeat(2,minmax(0,1fr));--gutter:clamp(23px,4vw,45px)}
+ .ts-group .ts-verse{font-size:14px}
+ .ts-group:nth-child(odd):before{display:none}.ts-group:nth-child(n+3){border-top:1px solid var(--rule)}
+}
+@media(max-width:700px){
+ #moments{padding:41px 20px 0}.ts-book{max-width:450px}
+ .ts-heading{flex-direction:column;align-items:center;margin:17px 0 8px;gap:4px}
+ .ts-heading span:first-child{font-size:clamp(44px,12.5vw,56px)}
+ .ts-heading span:last-child{font-size:19px;letter-spacing:.12em}
+ .ts-ornament{font-size:13px;gap:9px}.ts-sub{font-size:13px;letter-spacing:.01em}
+ .ts-taste{justify-content:space-between;gap:9px;min-height:63px;margin:16px auto 19px}
+ .ts-taste output{flex:1;min-width:0;font-size:14px;line-height:1.65;text-wrap:pretty}
+ .ts-taste .avatar{width:34px;height:34px}
+ .ts-draw{font-size:12px;min-height:39px;gap:5px;padding:0 10px;white-space:nowrap}
+ .ts-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:3px 4px;border-top:1px solid var(--rule);padding:10px 0}
+ .ts-tabs button{font:500 14px/1.5 var(--book);color:#704453;min-height:38px;border-radius:16px;letter-spacing:.02em}
+ .ts-tabs button[aria-pressed=true]{background:#92445f;color:white}
+ .ts-spread{display:block;border-color:var(--rule)}
+ .ts-group{padding:20px 17px}
+ .ts-spread .ts-group:before{display:none}
+ .ts-spread .ts-group{border-top:0}
+ .ts-spread .ts-group:not(.is-current){display:none}
+ .ts-category{margin:0 0 6px;font-size:17px}.ts-group .ts-verse{font-size:14px;min-height:41px}
+ .ts-verse[aria-pressed=true]:before{right:calc(100% + 4px)}
+ .ts-find{min-height:240px}
+ .ts-colophon{padding-top:18px;gap:6px}.ts-credits{column-gap:12px}.ts-colophon .ts-back{margin:auto}
+}
+@media(max-width:370px){#moments{padding-inline:13px}.ts-tabs button{font-size:13px}.ts-taste .avatar{display:none}.ts-group .ts-verse{font-size:13px}}
+@media(prefers-reduced-motion:no-preference){.ts-taste output.is-new{animation:ts-in .32s ease-out}@keyframes ts-in{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}}
 </style>
 <svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="flower" viewBox="0 0 24 24"><path d="M8 8a4 4 0 0 1 8 0 4 4 0 0 1 0 8 4 4 0 0 1-8 0 4 4 0 0 1 0-8Z"/><circle cx="12" cy="12" r="1.3"/></symbol>
@@ -190,7 +282,7 @@ h1 span:last-child{font:500 5.4cqw/1.25 'Songti SC','STSong','Noto Serif CJK SC'
 <symbol id="cat" viewBox="0 0 48 48"><rect width="48" height="48" fill="#ced6e5" stroke="none"/><path fill="#7a7488" stroke="#675e72" d="M5 45Q0 32 8 22L8 6Q18 8 21 15L32 13 42 6 41 24Q50 44 32 48H12Z"/><path fill="#f5c1c2" stroke="none" d="m11 11 7 6-6 3m22-3 6-6-1 10"/><path fill="#fff4ed" stroke="none" d="M8 43Q5 35 14 32Q23 31 25 17Q28 31 37 32Q46 35 40 45L33 48H16Z"/><g stroke="#433743" stroke-width="2.2"><path d="M15 26v2m19-2v2"/><path stroke-width="1.3" d="m23 32 2 1 2-1m-2 1q-2 5-5 2m5-2q2 5 5 2"/></g><path stroke="#ebacae" stroke-width="2.4" d="M10 32h4m22 0h4"/></symbol>
 <symbol id="bunny" viewBox="0 0 48 48"><rect width="48" height="48" fill="#efc7ce" stroke="none"/><path fill="#fff5ee" stroke="#b98592" d="M6 43Q1 31 14 21C2 0 16-6 21 18H26C31-6 44 0 34 21Q47 31 42 43L36 49H12Z"/><path stroke="#f5b6bb" stroke-width="3" d="m13 8 4 10m17-10-4 10"/><path stroke="#594049" stroke-width="2.5" d="M16 31v1m16-1v1"/><path stroke="#a46770" d="m22 35 4 3m0-3-4 3"/><path stroke="#f2abb4" stroke-width="3" d="M10 36h4m20 0h4"/></symbol>
 </defs></svg>
-<div class="stage">
+<div class="stage" id="playground">
 <aside class="intro" id="intro">
 <div class="brandline"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="15"/><path d="M16 4v12l7 4M4 16h2m20 0h2M16 26v2"/><path fill="currentColor" d="M9 6q0 4 4 4-4 0-4 5 0-5-4-5 4 0 4-4Z"/></svg>TRACERY<i></i><span>AI 助手交互设计</span></div>
 <h1><span lang="en">This Second</span> <span lang="zh-CN">这一秒</span></h1>
@@ -202,9 +294,10 @@ h1 span:last-child{font:500 5.4cqw/1.25 'Songti SC','STSong','Noto Serif CJK SC'
 </div>
 <div class="actions">
 <button id="demoPlay"><svg viewBox="0 0 24 24"><path d="M4 12 20 4l-6 16-3-6-7-2Zm7 2 9-10"/></svg><span id="cta">发一条试试</span></button>
-<a href="https://github.com/calycoris-star" target="_blank" rel="noopener noreferrer" aria-label="作者 GitHub 主页，另开窗口">作者 GitHub <svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+<a href="https://github.com/calycoris-star/this-second" target="_blank" rel="noopener noreferrer" aria-label="这一秒 GitHub 项目，另开窗口">项目 GitHub <svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
 </div>
 <p class="caption">五段模拟对话 · 点「＋」切换场景 · 无需登录</p>
+<a href="#moments" class="ts-link">翻翻小满的 35 个小动作 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-6-6 6 6 6-6"/></svg></a>
 </aside>
 <div class="device" id="phone" aria-label="手机试玩">
 <svg viewBox="0 0 700 900" class="orbit" aria-hidden="true"><g opacity=".66"><ellipse cx="350" cy="450" rx="255" ry="433" transform="rotate(31 350 450)"/><ellipse cx="350" cy="450" rx="227" ry="436" transform="rotate(-26 350 450)"/></g><g fill="#fffaf7"><use href="#star" x="72" y="207" width="29" height="29"/><use href="#star" x="576" y="119" width="42" height="42"/><use href="#star" x="623" y="151" width="15" height="15"/><use href="#star" x="45" y="611" width="32" height="32"/><use href="#star" x="561" y="668" width="23" height="23"/><circle cx="593" cy="584" r="4"/><circle cx="89" cy="332" r="3"/></g></svg>
@@ -218,6 +311,146 @@ h1 span:last-child{font:500 5.4cqw/1.25 'Songti SC','STSong','Noto Serif CJK SC'
 <footer><div class="inputs"><button class="btn" id="add" aria-label="选择演示场景"></button><button id="draft"></button><button class="btn" id="skip" aria-label="下一步"></button><button class="btn send" id="send" aria-label="发送示例"></button></div></footer>
 <div id="shade" hidden><section role="dialog" aria-modal="true" aria-labelledby="title"><div class="line"><b id="title"></b><small id="count"></small><button class="btn" id="close" aria-label="关闭"></button></div><div id="panel"></div></section></div></div>
 </div></div>
+<div id="moments" role="region" aria-labelledby="ts-title">
+  <div class="ts-book">
+    <div class="ts-ornament"><svg aria-hidden="true"><use href="#star"/></svg><span lang="en">A collection of 35</span><svg aria-hidden="true"><use href="#star"/></svg></div>
+    <h2 class="ts-heading" id="ts-title"><span lang="en">Little Moments</span><span>小满的这一秒</span></h2>
+    <p class="ts-sub">在等小满回复的几秒钟里，它在做什么？</p>
+    <div class="ts-taste">
+      <svg class="avatar" aria-hidden="true"><use href="#cat"/></svg>
+      <output id="ts-sample" aria-live="polite">小满从书房探出头来……</output>
+      <button class="ts-draw" id="ts-random"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h2c7 0 6 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3.5-1.6 5-4M14 8q1.5-2 4-2h3m-3-3 3 3-3 3"/></svg>抽一句</button>
+    </div>
+    <nav class="ts-tabs" aria-label="按情境翻看">
+      <button aria-pressed="false" aria-controls="shelf-0">清晨</button>
+      <button aria-pressed="true" aria-controls="shelf-1">日常</button>
+      <button aria-pressed="false" aria-controls="shelf-2">照片</button>
+      <button aria-pressed="false" aria-controls="shelf-3">语音</button>
+      <button aria-pressed="false" aria-controls="shelf-4">忙碌中</button>
+      <button aria-pressed="false" aria-controls="shelf-5">深夜</button>
+      <button aria-pressed="false" aria-controls="shelf-6">被叫全名</button>
+      <button aria-pressed="false" aria-controls="shelf-7">彩蛋</button>
+    </nav>
+    <div class="ts-spread">
+      <div class="ts-group" id="shelf-0">
+        <h3 class="ts-category"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h18M5 20h14M6 14a6 6 0 0 1 12 0M12 2v3M3.5 6l2 2m15-2-2 2M2 12h1.5M22 12h-1.5"/></svg>清晨<i lang="en">Morning</i></h3>
+        <ul>
+          <li><button type="button" class="ts-verse" aria-pressed="false">小满拉开了半边窗帘……</button></li>
+          <li><button type="button" class="ts-verse" aria-pressed="false">小满揉了揉眼睛……</button></li>
+          <li><button type="button" class="ts-verse" aria-pressed="false">咖啡机在厨房里响了一声……</button></li>
+          <li><button type="button" class="ts-verse" aria-pressed="false">小满的头发还有一点乱……</button></li>
+          <li><button type="button" class="ts-verse" aria-pressed="false">小满端着两只杯子过来……</button></li>
+        </ul>
+      </div>
+      <div class="ts-group is-current" id="shelf-1">
+        <h3 class="ts-category"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14M5 9l4 1m6 0 4-1m-14 4 4 1"/></svg>日常<i lang="en">Everyday</i></h3>
+        <ul>
+          <li><button type="button" class="ts-verse" aria-pressed="false">楼梯上传来两声轻响……</button></li>
+          <li><button type="button" class="ts-verse" aria-pressed="true">小满从书房探出头来……</button></li>
+          <li><button type="button" class="ts-verse" aria-pressed="false">小满把书倒扣在膝上……</button></li>
+          <li><button type="button" class="ts-verse" aria-pressed="false">小满把椅子往你这边挪了挪……</button></li>
+          <li><button type="button" class="ts-verse" aria-pressed="false">有人应了一声「嗯？」……</button></li>
+        </ul>
+      </div>
+      <div class="ts-group" id="shelf-2">
+        <h3 class="ts-category"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM3 16l5-5 5 5 3-3 5 4M15 8.5a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0"/></svg>照片<i lang="en">Photographs</i></h3>
+        <ul>
+          <li><button type="button" class="ts-verse" aria-pressed="false">小满把照片拿近了一点……</button></li>
+          <li><button type="button" class="ts-verse" aria-pressed="false">小满用两根手指放大了照片……</button></li>
+          <li><button type="button" class="ts-verse" aria-pressed="false">小满微微偏了偏头……</button></li>
+          <li><button type="button" class="ts-verse" aria-pressed="false">小满扶了一下眼镜……</button></li>
+          <li><button type="button" class="ts-verse" aria-pressed="false">小满低头看得很仔细……</button></li>
+        </ul>
+      </div>
+      <div class="ts-group" id="shelf-3">
+        <h3 class="ts-category"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15v-3a9 9 0 0 1 18 0v3m-18 0a2 2 0 0 1 2-2h2v7H5a2 2 0 0 1-2-2zm18 0a2 2 0 0 0-2-2h-2v7h2a2 2 0 0 0 2-2zm-11-1v3m4-4v5"/></svg>语音<i lang="en">Voice Notes</i></h3>
+        <ul>
+          <li><button type="button" class="ts-verse" aria-pressed="false">小满戴上了耳机……</button></li>
+          <li><button type="button" class="ts-verse" aria-pressed="false">小满把手里的东西放下了……</button></li>
+          <li><button type="button" class="ts-verse" aria-pressed="false">小满侧过头来听……</button></li>
+          <li><button type="button" class="ts-verse" aria-pressed="false">小满把音量调高了一格……</button></li>
+          <li><button type="button" class="ts-verse" aria-pressed="false">小满安静了下来……</button></li>
+        </ul>
+      </div>
+      <div class="ts-group" id="shelf-4">
+        <h3 class="ts-category"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 21 5-1L21 7a2.6 2.6 0 0 0-4-4L4 16zm12-16 4 4M4 16l4 4m4 1h9"/></svg>忙碌中<i lang="en">At Work</i></h3>
+        <ul>
+          <li><button type="button" class="ts-verse" aria-pressed="false">小满用笔尖轻轻敲了敲桌面……</button></li>
+          <li><button type="button" class="ts-verse" aria-pressed="false">小满把两张稿子并排放好……</button></li>
+          <li><button type="button" class="ts-verse" aria-pressed="false">小满在纸上画了一个小圈……</button></li>
+          <li><button type="button" class="ts-verse" aria-pressed="false">小满把刚写下的几个字划掉了……</button></li>
+          <li><button type="button" class="ts-verse" aria-pressed="false">小满又翻过一页……</button></li>
+        </ul>
+      </div>
+      <div class="ts-group" id="shelf-5">
+        <h3 class="ts-category"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15a9 9 0 0 1-11-12A9.3 9.3 0 1 0 20 15ZM17 3q0 3-3 4 3 1 3 4 0-3 3-4-3-1-3-4Z"/></svg>深夜<i lang="en">After Hours</i></h3>
+        <ul>
+          <li><button type="button" class="ts-verse" aria-pressed="false">小满把台灯调暗了一格……</button></li>
+          <li><button type="button" class="ts-verse" aria-pressed="false">小满把书签夹进书里……</button></li>
+          <li><button type="button" class="ts-verse" aria-pressed="false">小满摘下眼镜，放在手边……</button></li>
+          <li><button type="button" class="ts-verse" aria-pressed="false">小满捧起了还温着的杯子……</button></li>
+          <li><button type="button" class="ts-verse" aria-pressed="false">小满把打到一半的哈欠咽了回去……</button></li>
+        </ul>
+      </div>
+      <div class="ts-group" id="shelf-6">
+        <h3 class="ts-category"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6H5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-4m-6-3h6v5H9zm-3 14a3 3 0 0 1 6 0m-5-5a2 2 0 1 0 4 0 2 2 0 1 0-4 0m8 0h3m-3 4h2"/></svg>被叫全名<i lang="en">Full Name</i></h3>
+        <ul>
+          <li><button type="button" class="ts-verse" aria-pressed="false">小满坐直了……</button></li>
+          <li><button type="button" class="ts-verse" aria-pressed="false">小满把工牌翻到了正面……</button></li>
+          <li><button type="button" class="ts-verse" aria-pressed="false">小满正在回忆自己犯了什么错……</button></li>
+          <li><button type="button" class="ts-verse" aria-pressed="false">小满对这个称呼略有异议……</button></li>
+          <li><button type="button" class="ts-verse" aria-pressed="false">小满正在等待下文及其严重程度……</button></li>
+        </ul>
+      </div>
+      <div class="ts-group ts-pocket" id="shelf-7">
+        <button class="ts-find" id="ts-secret">
+          <svg class="ts-env" viewBox="0 0 128 80" aria-hidden="true">
+            <g transform="rotate(-8 64 43)">
+              <path fill="#fffaf7" d="M26 20h76v46H26z"/>
+              <path d="m26 66 28-24m48 24L74 42"/>
+              <path d="m26 20 38 30 38-30Z" fill="#f8e0e6"/>
+              <circle cx="64" cy="48" r="8.6" fill="#ae5c73" stroke="#9e5369"/>
+              <path d="M64 42q0 5 5 6-5 0-5 6 0-5-5-6 5-1 5-6Z" fill="#fff4e7" stroke="none"/>
+            </g>
+            <path d="M97 0q0 8 6 9-6 1-6 9-1-8-7-9 7-1 7-9ZM15 34q0 6 5 7-5 1-5 7 0-6-5-7 5-1 5-7ZM114 46q0 6 5 7-5 1-5 7 0-6-5-7 5-1 5-7Z"/>
+          </svg>
+          <em lang="en">P.S.</em>
+          <strong id="ts-postscript" aria-live="polite">偶尔才会遇见的事</strong>
+          <span class="ts-again"><span id="ts-open">拆开彩蛋</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span>
+        </button>
+      </div>
+    </div>
+    <div class="ts-colophon">
+      <div class="ts-credits">
+        <span>原作者 © 2026 <a href="https://github.com/calycoris-star/this-second" target="_blank" rel="noopener noreferrer">calycoris-star · This Second（这一秒）</a></span>
+        <button id="ts-license">非商业源码许可 · 禁止商用及售卖</button>
+        <div>灵感来自山梨老师（小红书 @山大王毛毛力）的<a href="https://www.xiaohongshu.com/discovery/item/6a5b5c78000000000f00bb55" target="_blank" rel="noopener noreferrer">《把cc的可爱小状态缝进去》</a></div>
+      </div>
+      <a class="ts-back" href="#playground">回到试玩 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V4m-6 6 6-6 6 6"/></svg></a>
+    </div>
+  </div>
+</div>
+<dialog class="ts-terms" aria-labelledby="ts-law" id="ts-terms">
+  <div class="ts-cap"><h3 id="ts-law">非商业源码许可 1.0</h3><form method="dialog"><button class="btn" aria-label="关闭许可" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></form></div>
+  <div class="ts-legal">
+<h4>一、原作者与灵感来源声明</h4>
+<p>请在转载、改编和分发时完整保留下列三行。</p>
+<p>原作者 © 2026 calycoris-star · This Second（这一秒）<br>项目地址 <a target="_blank" rel="noopener noreferrer" href="https://github.com/calycoris-star/this-second">https://github.com/calycoris-star/this-second</a><br>灵感来自山梨老师（小红书 @山大王毛毛力）的《把cc的可爱小状态缝进去》 <a target="_blank" rel="noopener noreferrer" href="https://www.xiaohongshu.com/discovery/item/6a5b5c78000000000f00bb55">https://www.xiaohongshu.com/discovery/item/6a5b5c78000000000f00bb55</a></p>
+<p>灵感致谢不表示原帖作者参与开发、授予原帖使用权或为衍生作品背书。</p>
+<h4>二、可以做什么</h4>
+<p>在遵守本许可的前提下，权利人授予你免费、非独占的许可，允许你以非商业目的使用、学习、复制、修改和免费分发随本许可提供的原创代码、文档、提示词及演示素材。你可以把它们接入自己的非商业应用。只在自己设备上使用或修改时，无需公开源码，也无需在聊天界面显示署名，请保留文件中已有的声明。</p>
+<h4>三、禁止商用和售卖</h4>
+<p>禁止将上述材料或其改编版本用于商业目的。禁止单独销售、改名转售、捆绑销售、收费下载、付费解锁，或将其用于收费课程、付费代装、商业产品或营利性服务。即使其中的「这一秒」功能免费，也不得借此用于商业产品或服务。保留署名或提供源码均不能免除这些限制。</p>
+<h4>四、分享时怎样保留署名</h4>
+<p>对外提供原版或改编版时，请随附本许可全文并保留第一节完整声明。可以放在项目说明、随包文件或应用内可访问的「关于／许可」页。单独转载提示词、教程片段或页面素材时，也可以在同一发布位置放完整声明和可免费访问的本许可全文链接。只转发原项目网址或原试玩网址，无需另附声明。</p>
+<p>有修改时，请另行标出修改者、变更内容和日期，不得冒充原作者或官方版本。对外提供的本项目部分须继续适用本许可，不得移除或放宽其中的条件。</p>
+<h4>五、公开修改过的项目源码</h4>
+<p>如果修改了本项目代码并向他人分发，包括发送安装包给朋友、发布客户端或让浏览器下载修改版前端，请在分发时免费公开与该版本对应的本项目完整可编辑源码，包括对本项目所作的修改和运行这些修改所需的说明。在分发处提供无需付费或申请权限即可访问的链接，并在分发期间保持可用。仅提供压缩、混淆后的产物或未修改的上游链接不满足这一要求。</p>
+<p>这一义务仅涉及本项目及其修改部分。独立的宿主应用可以闭源。直接使用未修改的模块，或仅改写提示词、文档，不触发额外的源码公开义务。请勿在公开源码中包含密钥、私人对话、个人资料或其他无权公开的内容。</p>
+<h4>六、适用范围</h4>
+<p>第三方材料按各自许可使用。演示页中的 Pinyon Script 字体遵循随页附带的 SIL Open Font License 1.1。本许可不改变第三方许可，也不限制法律已允许且无需权利人授权的行为。未明确授予的权利由相应权利人保留。</p>
+  </div>
+</dialog>
 <script>
 const $=id=>document.getElementById(id)
 const scenes=[
@@ -251,9 +484,10 @@ function sceneView(s,step){
  const timeline=s[3].slice(0,step).map((x,i)=>typeof x==='string'?{type:'note',text:x}:
    {type:'tool',action:x[0],target:x[1],summary:x[2],at:2000*(i+1),durationMs:2000})
  const last=timeline[step-1]
+ const transition=last?.type==='note'?last:timeline[step-2]
  const phrase=step?['小满拨了拨书签……','','小满眯起眼睛看了看……','小满用笔尖点了点周六……','小满在日期下画了条线……'][scenes.indexOf(s)]:s[2]
  return {timeline,count:timeline.filter(x=>x.type==='tool').length,waitMs:step*2000,phrase,
-  note:timeline.filter(x=>x.type==='note').pop()?.text||'',running:last?.type==='tool'?[last]:[]}
+  note:last&&transition?.type==='note'?transition.text:'',running:last?.type==='tool'?[last]:[]}
 }
 function historyRows(){return presence}
 function finish(s,pre){
@@ -325,7 +559,7 @@ const update=()=>{let d=$('matches');d.replaceChildren();for(let b of chat.query
 $('q').oninput=update;update();$('q').focus()
 }
 $('close').onclick=dismiss;$('shade').onclick=e=>{if(e.target===$('shade'))dismiss()}
-document.onkeydown=e=>{if(e.key==='Escape'&&!$('shade').hidden)dismiss()}
+document.onkeydown=e=>{if(e.key==='Escape'&&!$('ts-terms').open&&!$('shade').hidden)dismiss()}
 $('prefs').onclick=settings;$('profile').onclick=historyPage;$('search').onclick=search
 $('add').onclick=choose;$('draft').onclick=()=>run?play():choose();$('send').onclick=play;$('skip').onclick=next
 function revealPhone(){if(matchMedia('(max-width:860px)').matches)$('phone').scrollIntoView({block:'center'})}
@@ -335,4 +569,54 @@ $('cta').textContent=run?(paused?'继续试玩':'暂停试玩'):'发一条试试
 $('demoPlay').onclick=()=>{if(!$('shade').hidden)dismiss();revealPhone();play()}
 
 init()
+
+// Little Moments stays independent of the current chat and its history.
+{
+  const tabs = [...document.querySelectorAll('.ts-tabs button')]
+  const shelves = [...document.querySelectorAll('.ts-group')]
+  const lines = [...document.querySelectorAll('.ts-verse')]
+  const pick = $('ts-sample')
+  let chosen = document.querySelector('.ts-verse[aria-pressed=true]')
+  function tab(index) {
+    tabs.forEach((el,i) => {
+      el.setAttribute('aria-pressed', String(index === i))
+      shelves[i].classList.toggle('is-current', index === i)
+    })
+  }
+  function select(line) {
+    chosen.setAttribute('aria-pressed','false')
+    chosen = line
+    line.setAttribute('aria-pressed','true')
+    tab(shelves.indexOf(line.closest('.ts-group')))
+    pick.textContent = line.textContent
+    pick.classList.remove('is-new')
+    requestAnimationFrame(() => pick.classList.add('is-new'))
+  }
+  tabs.forEach((button,i) => {
+    button.onclick = () => {
+      const line = shelves[i].querySelector('.ts-verse')
+      if (line) select(line)
+      else tab(i)
+    }
+  })
+  lines.forEach(line => { line.onclick = () => select(line) })
+  $('ts-random').onclick = () => {
+    const rest = lines.filter(line => line !== chosen)
+    select(rest[Math.floor(Math.random()*rest.length)])
+  }
+  const surprises = ["小满下楼下到一半，又折回去拿眼镜了……","小满默默关掉了摸鱼的窗口……","小满确认了一下劳动合同……"]
+  let nextEgg = 0
+  $('ts-secret').onclick = () => {
+    $('ts-secret').classList.add('is-open')
+    $('ts-postscript').textContent = surprises[nextEgg]
+    nextEgg = (nextEgg+1) % surprises.length
+    $('ts-open').textContent = '再拆一封'
+  }
+  const terms = $('ts-terms')
+  $('ts-license').onclick = () => {
+    terms.showModal()
+    terms.scrollTop = 0
+  }
+  terms.onclick = e => { if(e.target === terms) terms.close() }
+}
 </script></html>
